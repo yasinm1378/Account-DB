@@ -1,0 +1,28 @@
+{
+  "name": "user-auth-project",
+  "version": "1.0.0",
+  "description": "A beginner-friendly full-stack authentication project demonstrating frontend-backend data flow",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "authentication",
+    "nodejs",
+    "express",
+    "jwt",
+    "sqlite",
+    "beginner",
+    "fullstack"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "sql.js": "^1.10.3",
+    "cors": "^2.8.5"
+  }
+}

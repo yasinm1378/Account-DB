@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!--
+============================================================================
+DASHBOARD.HTML - User Dashboard (Protected Page)
+============================================================================
+
+This is a PROTECTED page - users must be logged in to access it.
+If not logged in, they are redirected to the login page.
+
+Features:
+1. Displays user's basic info (name, email, user ID)
+2. Shows profile completion form for additional info
+3. Allows users to update their profile
+4. Provides logout functionality
+
+Flow:
+1. Page loads → JavaScript checks for token in localStorage
+2. If no token → redirect to login page
+3. If token exists → fetch profile from /api/profile
+4. Display user info and populate form with existing data
+5. User can update profile → sends PUT /api/profile
+6. User can logout → clears token and redirects to login
+
+============================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - User Auth System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!--
+    LOADING OVERLAY
+    Shown while checking authentication and loading profile.
+    This prevents users from seeing a flash of content before redirect.
+    Hidden by JavaScript once data is loaded.
+    -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+    
+    <!--
+    HEADER / NAVIGATION BAR
+    Sticky header shown at the top of the page.
+    Contains user info and logout button.
+    -->
+    <header class="header">
+        <div class="header-content">
+            <!--
+            LOGO / BRAND
+            Could be an image or text representing your app.
+            -->
+            <div>
+                <h2 style="margin-bottom: 0;">User Dashboard</h2>
+            </div>
+            
+            <!--
+            USER INFO & ACTIONS
+            Shows the logged-in user and logout button.
+            -->
+            <div class="user-info">
+                <!--
+                USER AVATAR
+                A circle showing the user's initial.
+                The initial is inserted by JavaScript.
+                -->
+                <div id="userAvatar" class="user-avatar">
+                    <!-- Initial will be inserted here by JavaScript -->
+                </div>
+                
+                <!--
+                USER NAME DISPLAY
+                Shows "Hi, [Name]" - populated by JavaScript.
+                -->
+                <span id="userGreeting">Loading...</span>
+                
+                <!--
+                LOGOUT BUTTON
+                Clicking this clears the token and redirects to login.
+                The onclick attribute calls the logout function directly.
+                -->
+                <button id="logoutBtn" class="btn btn-danger">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!--
+    MAIN CONTENT AREA
+    Contains the dashboard content after authentication.
+    -->
+    <main class="dashboard-container">
+        <!--
+        WELCOME SECTION
+        A greeting banner with the user's name and ID.
+        The gradient background makes it stand out.
+        -->
+        <section class="welcome-section">
+            <!--
+            Welcome message - personalized with user's name.
+            The <span> elements are placeholders filled by JavaScript.
+            -->
+            <h1>Welcome, <span id="welcomeName">User</span>!</h1>
+            <p>
+                Your User ID: <strong id="userId">Loading...</strong>
+                <br>
+                <!-- 
+                Shows when the account was created.
+                Date is formatted by JavaScript.
+                -->
+                <span class="text-small">
+                    Member since: <span id="memberSince">Loading...</span>
+                </span>
+            </p>
+        </section>
+        
+        <!--
+        CURRENT PROFILE SECTION
+        Displays the user's current profile information.
+        Shows both basic info and additional profile fields.
+        -->
+        <section class="profile-card">
+            <h2>Your Profile</h2>
+            
+            <!--
+            PROFILE INFO GRID
+            Uses CSS Grid to display profile items in a responsive grid.
+            Each .profile-item shows one piece of information.
+            -->
+            <div class="profile-info">
+                <!--
+                EMAIL ITEM
+                Shows the user's email address.
+                -->
+                <div class="profile-item">
+                    <div class="profile-item-label">Email</div>
+                    <div id="profileEmail" class="profile-item-value">Loading...</div>
+                </div>
+                
+                <!--
+                NAME ITEM
+                Shows the user's display name.
+                -->
+                <div class="profile-item">
+                    <div class="profile-item-label">Name</div>
+                    <div id="profileName" class="profile-item-value">Loading...</div>
+                </div>
+                
+                <!--
+                PHONE ITEM
+                Shows phone number or "Not set" if empty.
+                -->
+                <div class="profile-item">
+                    <div class="profile-item-label">Phone</div>
+                    <div id="profilePhone" class="profile-item-value">Not set</div>
+                </div>
+                
+                <!--
+                LOCATION ITEM
+                Shows location or "Not set" if empty.
+                -->
+                <div class="profile-item">
+                    <div class="profile-item-label">Location</div>
+                    <div id="profileLocation" class="profile-item-value">Not set</div>
+                </div>
+            </div>
+            
+            <!--
+            BIO SECTION
+            Bio is shown separately because it can be longer.
+            -->
+            <div class="profile-item" style="margin-top: 1rem;">
+                <div class="profile-item-label">Bio</div>
+                <div id="profileBio" class="profile-item-value">Not set</div>
+            </div>
+        </section>
+        
+        <!--
+        PROFILE UPDATE FORM SECTION
+        Allows users to add/edit additional profile information.
+        -->
+        <section class="profile-card">
+            <h2>Complete Your Profile</h2>
+            <p class="text-muted mb-lg">
+                Add more information to personalize your account.
+            </p>
+            
+            <!--
+            MESSAGE CONTAINER
+            Shows success or error messages after form submission.
+            -->
+            <div id="message" class="message hidden"></div>
+            
+            <!--
+            PROFILE UPDATE FORM
+            Contains fields for phone, bio, and location.
+            These are optional fields that weren't required during signup.
+            -->
+            <form id="profileForm" novalidate>
+                <!--
+                PHONE INPUT
+                For the user's phone number.
+                -->
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        class="form-input"
+                        placeholder="Enter your phone number"
+                        autocomplete="tel"
+                    >
+                </div>
+                
+                <!--
+                BIO TEXTAREA
+                A larger text area for the user's biography.
+                Using <textarea> instead of <input> for multi-line text.
+                -->
+                <div class="form-group">
+                    <label for="bio" class="form-label">Bio</label>
+                    <!--
+                    Textarea attributes:
+                    - rows="4": Initial height of 4 text lines
+                    - maxlength="500": Limits input to 500 characters
+                    -->
+                    <textarea 
+                        id="bio" 
+                        name="bio" 
+                        class="form-input"
+                        placeholder="Tell us a little about yourself..."
+                        rows="4"
+                        maxlength="500"
+                    ></textarea>
+                    <span class="text-small text-muted">
+                        Maximum 500 characters
+                    </span>
+                </div>
+                
+                <!--
+                LOCATION INPUT
+                For the user's city/location.
+                -->
+                <div class="form-group">
+                    <label for="location" class="form-label">Location</label>
+                    <input 
+                        type="text" 
+                        id="location" 
+                        name="location" 
+                        class="form-input"
+                        placeholder="City, Country"
+                        autocomplete="address-level2"
+                    >
+                </div>
+                
+                <!--
+                SUBMIT BUTTON
+                Saves the profile changes.
+                -->
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </form>
+        </section>
+        
+        <!--
+        DATA FLOW EXPLANATION
+        Educational section explaining how the data flows.
+        -->
+        <section class="profile-card" style="background-color: #f8fafc;">
+            <h2>🔄 How Your Data Flows</h2>
+            <p>
+                When you update your profile, here's what happens:
+            </p>
+            <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Frontend captures data:</strong> 
+                    JavaScript reads the form values
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Request sent:</strong> 
+                    PUT request to /api/profile with your token
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Server validates:</strong> 
+                    Backend verifies your token is valid
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Database updated:</strong> 
+                    Your new info is saved to SQLite
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>Response returned:</strong> 
+                    Server sends back updated profile
+                </li>
+                <li style="margin-bottom: 0.5rem;">
+                    <strong>UI updated:</strong> 
+                    Frontend displays your new information
+                </li>
+            </ol>
+        </section>
+    </main>
+    
+    <!--
+    FOOTER
+    Simple footer with copyright/info.
+    -->
+    <footer style="text-align: center; padding: 2rem; color: #6b7280;">
+        <p class="text-small">
+            User Authentication Demo Project
+        </p>
+    </footer>
+    
+    <!--
+    JAVASCRIPT FILE
+    Handles:
+    - Authentication check
+    - Loading profile data
+    - Updating profile
+    - Logout functionality
+    -->
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

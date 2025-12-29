@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<!--
+============================================================================
+SIGNUP.HTML - User Registration Page
+============================================================================
+
+This page allows new users to create an account.
+
+Flow:
+1. User enters name, email, and password
+2. Form submission is handled by JavaScript (signup.js)
+3. JavaScript validates input and sends data to POST /api/signup
+4. Backend creates user with unique ID (usr-XXX)
+5. If successful, user receives token and is redirected to dashboard
+6. If failed (e.g., email exists), error message is displayed
+
+============================================================================
+-->
+<html lang="en">
+<head>
+    <!-- Character encoding for proper text display -->
+    <meta charset="UTF-8">
+    
+    <!-- Viewport configuration for responsive design -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Page title displayed in browser tab -->
+    <title>Sign Up - User Auth System</title>
+    
+    <!-- Link to our stylesheet -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!--
+    AUTH CONTAINER
+    Centers the signup card on the page using flexbox.
+    -->
+    <div class="auth-container">
+        <!--
+        SIGNUP CARD
+        Contains the registration form with a clean, elevated appearance.
+        -->
+        <div class="card">
+            <!--
+            CARD HEADER
+            Title and navigation to login page.
+            -->
+            <div class="card-header">
+                <!-- Main heading -->
+                <h1>Create Account</h1>
+                <!-- Link to login for existing users -->
+                <p class="text-small text-muted">
+                    Already have an account? 
+                    <a href="/index.html">Log in here</a>
+                </p>
+            </div>
+            
+            <!--
+            MESSAGE CONTAINER
+            Shows success or error messages.
+            Initially hidden, shown by JavaScript when needed.
+            -->
+            <div id="message" class="message hidden"></div>
+            
+            <!--
+            SIGNUP FORM
+            Contains all the fields needed for registration.
+            
+            novalidate: We handle validation in JavaScript for a better experience.
+            This allows us to show custom error messages and validate as user types.
+            -->
+            <form id="signupForm" novalidate>
+                <!--
+                NAME INPUT GROUP
+                User's display name - shown in the dashboard after login.
+                -->
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <!--
+                    Text input for name
+                    - type="text": Standard text input
+                    - autocomplete="name": Helps browsers autofill the user's name
+                    -->
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        class="form-input"
+                        placeholder="Enter your full name"
+                        required
+                        autocomplete="name"
+                    >
+                </div>
+                
+                <!--
+                EMAIL INPUT GROUP
+                Must be unique - used for login.
+                -->
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <!--
+                    Email input
+                    - type="email": Triggers email keyboard on mobile
+                    - autocomplete="email": Suggests previously used emails
+                    -->
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input"
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+                
+                <!--
+                PASSWORD INPUT GROUP
+                Minimum 6 characters required.
+                -->
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <!--
+                    Password input
+                    - type="password": Characters are hidden as dots/asterisks
+                    - minlength="6": HTML5 validation (backup to our JS validation)
+                    - autocomplete="new-password": Tells browsers this is for a new account
+                      (different from "current-password" which is for login)
+                    -->
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input"
+                        placeholder="Create a password (min. 6 characters)"
+                        required
+                        minlength="6"
+                        autocomplete="new-password"
+                    >
+                    <!-- Helper text below the input -->
+                    <span class="text-small text-muted">
+                        Password must be at least 6 characters long
+                    </span>
+                </div>
+                
+                <!--
+                CONFIRM PASSWORD INPUT GROUP
+                Ensures user didn't mistype their password.
+                This field is validated on the frontend only - 
+                we don't send it to the server.
+                -->
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword" 
+                        class="form-input"
+                        placeholder="Confirm your password"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+                
+                <!--
+                SUBMIT BUTTON
+                Triggers form submission when clicked.
+                -->
+                <button type="submit" class="btn btn-primary btn-block">
+                    Create Account
+                </button>
+            </form>
+        </div>
+        
+        <!--
+        FOOTER TEXT
+        Terms and additional info (placeholder - you'd link to real terms).
+        -->
+        <p class="text-small text-muted mt-lg text-center">
+            By signing up, you agree to our 
+            <a href="#">Terms of Service</a> and 
+            <a href="#">Privacy Policy</a>.
+        </p>
+    </div>
+    
+    <!--
+    JAVASCRIPT FILE
+    Handles form validation and submission.
+    Placed at end of body to ensure HTML elements exist first.
+    -->
+    <script src="/js/signup.js"></script>
+</body>
+</html>
